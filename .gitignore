@@ -10,7 +10,13 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-server
 *.local
+
+# SQLite database (runtime artifact)
+game-lister.db
+game-lister.db-shm
+game-lister.db-wal
 
 # Editor directories and files
 .vscode/*

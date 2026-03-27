@@ -21,7 +21,7 @@ import {
   deleteSourceGames,
   getAllUserMeta,
   putUserMeta,
-} from '../services/db';
+} from '../services/api';
 import { useSources } from './useSources';
 import { GameCacheContext } from './gameCacheContextDef';
 
@@ -36,16 +36,16 @@ export function GameCacheProvider({ children }: { children: ReactNode }) {
 
   const [scanState, setScanState] = useState<Record<string, ScanState>>({});
 
-  // Load persisted data from IndexedDB on mount
+  // Load persisted data from the backend on mount
   useEffect(() => {
-    async function loadFromDb() {
-      const [rows, metaRows] = await Promise.all([
+    async function loadFromServer() {
+      const [sourceRows, metaRows] = await Promise.all([
         getAllSourceGames(),
         getAllUserMeta(),
       ]);
 
       const cache: Record<string, CachedSourceEntry> = {};
-      for (const row of rows) {
+      for (const row of sourceRows) {
         cache[row.sourceId] = {
           games: row.games,
           lastScanned: row.lastScanned,
@@ -59,10 +59,10 @@ export function GameCacheProvider({ children }: { children: ReactNode }) {
       }
       setUserMeta(meta);
     }
-    void loadFromDb();
+    void loadFromServer();
   }, []);
 
-  // Remove DB entries for sources that no longer exist
+  // Remove backend rows for sources that no longer exist
   useEffect(() => {
     const sourceIds = new Set(sources.map((s) => s.id));
     setGameCache((prev) => {
@@ -82,7 +82,6 @@ export function GameCacheProvider({ children }: { children: ReactNode }) {
       const source = sources.find((s) => s.id === sourceId);
       if (!source) return;
 
-      // Capture source so the async closure always refers to the same object
       const capturedSource = source;
 
       setScanState((prev) => ({ ...prev, [sourceId]: { loading: true } }));
@@ -96,8 +95,8 @@ export function GameCacheProvider({ children }: { children: ReactNode }) {
             games = await fetchRommGames(capturedSource as RommSource);
           }
           const lastScanned = new Date().toISOString();
-          // Persist to IndexedDB
-          await putSourceGames({ sourceId, games, lastScanned });
+          // Persist to backend SQLite
+          await putSourceGames(sourceId, games, lastScanned);
           // Update React state
           setGameCache((prev) => ({
             ...prev,
@@ -120,7 +119,7 @@ export function GameCacheProvider({ children }: { children: ReactNode }) {
   const updateUserMeta = useCallback(
     (gameId: string, meta: Partial<UserGameMeta>) => {
       setUserMeta((prev) => {
-        const updated = { ...prev[gameId], ...meta };
+        const updated = { ...(prev[gameId] ?? {}), ...meta };
         void putUserMeta(gameId, updated);
         return { ...prev, [gameId]: updated };
       });

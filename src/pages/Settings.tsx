@@ -15,6 +15,16 @@ function formatLastScanned(iso?: string): string {
   return `Last scanned: ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }
 
+function getScanStatusText(
+  isScanning: boolean,
+  scanError: string | undefined,
+  lastScannedIso: string | undefined,
+): string {
+  if (isScanning) return 'Scanning…';
+  if (scanError) return `⚠️ ${scanError}`;
+  return formatLastScanned(lastScannedIso);
+}
+
 export default function Settings() {
   const { sources, addSource, removeSource, toggleSource, updateSource } =
     useSources();
@@ -294,11 +304,7 @@ export default function Settings() {
                     {source.type === 'romm' && ` · ${source.serverUrl}`}
                   </span>
                   <span className="source-card-scanned">
-                    {isScanning
-                      ? 'Scanning…'
-                      : scanError
-                        ? `⚠️ ${scanError}`
-                        : formatLastScanned(lastScanned[source.id])}
+                    {getScanStatusText(isScanning, scanError, lastScanned[source.id])}
                   </span>
                 </div>
                 <div className="source-card-actions">
