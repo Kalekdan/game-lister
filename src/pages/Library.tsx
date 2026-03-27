@@ -1,8 +1,6 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSources } from '../context/useSources';
-import type { Game } from '../types';
-import { fetchSteamGames } from '../services/steamService';
-import { fetchRommGames } from '../services/rommService';
+import { useGameCache } from '../context/useGameCache';
 import GameCard from '../components/GameCard';
 import { Link } from 'react-router-dom';
 import './Library.css';
@@ -11,9 +9,7 @@ type SortKey = 'title' | 'playtime' | 'source';
 
 export default function Library() {
   const { sources } = useSources();
-  const [games, setGames] = useState<Game[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<string[]>([]);
+  const { gamesBySourceId, scanState } = useGameCache();
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('title');
   const [filterSource, setFilterSource] = useState<string>('all');
@@ -23,55 +19,19 @@ export default function Library() {
     [sources],
   );
 
-  useEffect(() => {
-    if (enabledSources.length === 0) {
-      return;
-    }
+  const loading = Object.values(scanState).some((s) => s.loading);
+  const errors = Object.values(scanState)
+    .filter((s) => s.error)
+    .map((s) => s.error!);
 
-    let cancelled = false;
-
-    async function loadGames() {
-      setLoading(true);
-      setErrors([]);
-
-      const fetches = enabledSources.map(async (source) => {
-        try {
-          if (source.type === 'steam') {
-            return await fetchSteamGames(source);
-          } else if (source.type === 'romm') {
-            return await fetchRommGames(source);
-          }
-          return [];
-        } catch (err) {
-          return { error: `${source.name}: ${(err as Error).message}` };
-        }
-      });
-
-      const results = await Promise.all(fetches);
-      if (cancelled) return;
-      const allGames: Game[] = [];
-      const allErrors: string[] = [];
-      for (const result of results) {
-        if (Array.isArray(result)) {
-          allGames.push(...result);
-        } else if ('error' in result) {
-          allErrors.push(result.error);
-        }
-      }
-      setGames(allGames);
-      setErrors(allErrors);
-      setLoading(false);
-    }
-
-    void loadGames();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [enabledSources]);
+  // All games from enabled sources, keyed by sourceId for reliable filtering
+  const allGames = useMemo(
+    () => enabledSources.flatMap((s) => gamesBySourceId[s.id] ?? []),
+    [enabledSources, gamesBySourceId],
+  );
 
   const filtered = useMemo(() => {
-    let list = [...games];
+    let list = [...allGames];
 
     if (filterSource !== 'all') {
       list = list.filter((g) => g.source === filterSource);
@@ -91,11 +51,11 @@ export default function Library() {
     });
 
     return list;
-  }, [games, search, sortKey, filterSource]);
+  }, [allGames, search, sortKey, filterSource]);
 
   const sourceTypes = useMemo(
-    () => [...new Set(games.map((g) => g.source))],
-    [games],
+    () => [...new Set(allGames.map((g) => g.source))],
+    [allGames],
   );
 
   if (sources.length === 0) {
@@ -125,6 +85,22 @@ export default function Library() {
             Settings
           </Link>
           .
+        </p>
+      </div>
+    );
+  }
+
+  if (allGames.length === 0 && !loading) {
+    return (
+      <div className="library-empty">
+        <span className="library-empty-icon">📂</span>
+        <h2>Library is empty</h2>
+        <p>
+          Use the{' '}
+          <Link to="/settings" className="library-settings-link">
+            Rescan
+          </Link>{' '}
+          button in Settings to fetch your games.
         </p>
       </div>
     );
@@ -177,12 +153,14 @@ export default function Library() {
         </div>
       )}
 
-      {loading ? (
-        <div className="library-loading">
-          <div className="spinner" />
-          <p>Loading your game library…</p>
+      {loading && (
+        <div className="library-scanning-bar">
+          <div className="spinner spinner--sm" />
+          <span>Scanning sources…</span>
         </div>
-      ) : filtered.length === 0 ? (
+      )}
+
+      {filtered.length === 0 ? (
         <div className="library-empty">
           <span className="library-empty-icon">🔍</span>
           <h2>No games found</h2>

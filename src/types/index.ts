@@ -10,6 +10,14 @@ export interface Game {
   externalUrl?: string;
 }
 
+/** User-owned metadata stored separately and never overwritten by a rescan. */
+export interface UserGameMeta {
+  notes?: string;
+  hidden?: boolean;
+  rating?: number; // 1–5
+  customTitle?: string;
+}
+
 export type SourceType = 'steam' | 'romm';
 
 export interface SteamSource {
@@ -34,6 +42,18 @@ export interface RommSource {
 export type Source = SteamSource | RommSource;
 
 export interface LoadingState {
+  loading: boolean;
+  error?: string;
+}
+
+/** Cached fetch result for a single source. */
+export interface CachedSourceEntry {
+  games: Game[];
+  lastScanned: string; // ISO timestamp
+}
+
+/** Per-source scan runtime state (not persisted). */
+export interface ScanState {
   loading: boolean;
   error?: string;
 }

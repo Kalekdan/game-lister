@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSources } from '../context/useSources';
+import { useGameCache } from '../context/useGameCache';
 import type { Source, SteamSource, RommSource } from '../types';
 import './Settings.css';
 
@@ -8,9 +9,16 @@ type AddFormType = 'steam' | 'romm' | null;
 const EMPTY_STEAM = { name: '', apiKey: '', steamId: '' };
 const EMPTY_ROMM = { name: '', serverUrl: '', username: '', password: '' };
 
+function formatLastScanned(iso?: string): string {
+  if (!iso) return 'Never scanned';
+  const d = new Date(iso);
+  return `Last scanned: ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 export default function Settings() {
   const { sources, addSource, removeSource, toggleSource, updateSource } =
     useSources();
+  const { rescanSource, scanState, lastScanned } = useGameCache();
   const [addingType, setAddingType] = useState<AddFormType>(null);
   const [steamForm, setSteamForm] = useState(EMPTY_STEAM);
   const [rommForm, setRommForm] = useState(EMPTY_ROMM);
@@ -266,46 +274,72 @@ export default function Settings() {
         )}
 
         <div className="source-list">
-          {sources.map((source) => (
-            <div
-              key={source.id}
-              className={`source-card${source.enabled ? '' : ' source-card--disabled'}`}
-            >
-              <div className="source-card-icon">
-                {source.type === 'steam' ? '🎮' : '🕹️'}
+          {sources.map((source) => {
+            const isScanning = scanState[source.id]?.loading ?? false;
+            const scanError = scanState[source.id]?.error;
+            return (
+              <div
+                key={source.id}
+                className={`source-card${source.enabled ? '' : ' source-card--disabled'}`}
+              >
+                <div className="source-card-icon">
+                  {source.type === 'steam' ? '🎮' : '🕹️'}
+                </div>
+                <div className="source-card-info">
+                  <span className="source-card-name">{source.name}</span>
+                  <span className="source-card-type">
+                    {source.type === 'steam' ? 'Steam' : 'RomM'}
+                    {source.type === 'steam' &&
+                      ` · ID: ${source.steamId.slice(0, 6)}…`}
+                    {source.type === 'romm' && ` · ${source.serverUrl}`}
+                  </span>
+                  <span className="source-card-scanned">
+                    {isScanning
+                      ? 'Scanning…'
+                      : scanError
+                        ? `⚠️ ${scanError}`
+                        : formatLastScanned(lastScanned[source.id])}
+                  </span>
+                </div>
+                <div className="source-card-actions">
+                  <button
+                    className="btn btn-rescan btn-sm"
+                    onClick={() => rescanSource(source.id)}
+                    disabled={isScanning}
+                    title="Fetch latest games from this source"
+                  >
+                    {isScanning ? (
+                      <>
+                        <span className="spinner spinner--xs" />
+                        Scanning…
+                      </>
+                    ) : (
+                      '↺ Rescan'
+                    )}
+                  </button>
+                  <button
+                    className={`toggle-btn${source.enabled ? ' toggle-btn--on' : ''}`}
+                    onClick={() => toggleSource(source.id)}
+                    title={source.enabled ? 'Disable source' : 'Enable source'}
+                  >
+                    {source.enabled ? 'Enabled' : 'Disabled'}
+                  </button>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => handleEdit(source)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeSource(source.id)}
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
-              <div className="source-card-info">
-                <span className="source-card-name">{source.name}</span>
-                <span className="source-card-type">
-                  {source.type === 'steam' ? 'Steam' : 'RomM'}
-                  {source.type === 'steam' &&
-                    ` · ID: ${source.steamId.slice(0, 6)}…`}
-                  {source.type === 'romm' && ` · ${source.serverUrl}`}
-                </span>
-              </div>
-              <div className="source-card-actions">
-                <button
-                  className={`toggle-btn${source.enabled ? ' toggle-btn--on' : ''}`}
-                  onClick={() => toggleSource(source.id)}
-                  title={source.enabled ? 'Disable source' : 'Enable source'}
-                >
-                  {source.enabled ? 'Enabled' : 'Disabled'}
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => handleEdit(source)}
-                >
-                  Edit
-                </button>
-                <button
-                  className="btn btn-danger btn-sm"
-                  onClick={() => removeSource(source.id)}
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>
