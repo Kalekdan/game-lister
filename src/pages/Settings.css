@@ -1,0 +1,276 @@
+.settings {
+  padding: 1.5rem 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.settings-heading {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin: 0 0 2rem;
+}
+
+.settings-section {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.settings-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.settings-section-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 0;
+}
+
+.add-source-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.settings-empty {
+  color: #718096;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem 0;
+  margin: 0;
+}
+
+/* ── Buttons ── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.btn-primary {
+  background: #e94560;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #c73652;
+}
+
+.btn-secondary {
+  background: #0f3460;
+  color: #e2e8f0;
+}
+
+.btn-secondary:hover {
+  background: #1a4a80;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #a0aec0;
+  border: 1px solid #2d3748;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+
+.btn-danger {
+  background: transparent;
+  color: #fc8181;
+  border: 1px solid rgba(252, 129, 129, 0.4);
+}
+
+.btn-danger:hover {
+  background: rgba(252, 129, 129, 0.1);
+}
+
+/* ── Source Form ── */
+
+.source-form {
+  background: #0f3460;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 0;
+}
+
+.form-help {
+  font-size: 0.85rem;
+  color: #a0aec0;
+  margin: 0;
+}
+
+.form-link {
+  color: #4a9eff;
+  text-decoration: none;
+}
+
+.form-link:hover {
+  text-decoration: underline;
+}
+
+.form-error {
+  background: rgba(252, 129, 129, 0.1);
+  border: 1px solid rgba(252, 129, 129, 0.3);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  color: #fc8181;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #a0aec0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-field input {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #2d3748;
+  background: #1a1a2e;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-field input::placeholder {
+  color: #4a5568;
+}
+
+.form-field input:focus {
+  border-color: #e94560;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+/* ── Source List ── */
+
+.source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.source-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #0f3460;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  transition: opacity 0.2s;
+}
+
+.source-card--disabled {
+  opacity: 0.5;
+}
+
+.source-card-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.source-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.source-card-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-card-type {
+  font-size: 0.8rem;
+  color: #718096;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.toggle-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  background: #2d3748;
+  color: #718096;
+  transition: background 0.2s, color 0.2s;
+}
+
+.toggle-btn--on {
+  background: rgba(72, 187, 120, 0.2);
+  color: #68d391;
+}
+
+.toggle-btn--on:hover {
+  background: rgba(252, 129, 129, 0.15);
+  color: #fc8181;
+}
+
+.toggle-btn:not(.toggle-btn--on):hover {
+  background: rgba(72, 187, 120, 0.15);
+  color: #68d391;
+}
