@@ -303,7 +303,10 @@ export default function Settings() {
                       ` · ID: ${source.steamId.slice(0, 6)}…`}
                     {source.type === 'romm' && ` · ${source.serverUrl}`}
                   </span>
-                  <span className="source-card-scanned">
+                  <span
+                    className="source-card-scanned"
+                    title={scanError}
+                  >
                     {getScanStatusText(isScanning, scanError, lastScanned[source.id])}
                   </span>
                 </div>
